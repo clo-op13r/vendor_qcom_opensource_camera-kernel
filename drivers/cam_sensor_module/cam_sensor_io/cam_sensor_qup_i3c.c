@@ -9,6 +9,7 @@
 
 #define I3C_REG_MAX_BUF_SIZE   8
 
+static int i3c_lookahead_en;
 static int cam_qup_i3c_rxdata(struct i3c_device *dev_client, unsigned char *rxdata,
 	enum camera_sensor_i2c_type addr_type, int data_length)
 {

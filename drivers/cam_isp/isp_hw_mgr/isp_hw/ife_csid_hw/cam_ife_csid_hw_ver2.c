@@ -27,6 +27,9 @@
 #include "cam_common_util.h"
 #include "cam_subdev.h"
 #include "cam_compat.h"
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+#include "oplus_cam_kevent_fb.h"
+#endif
 #include "cam_vmrm_interface.h"
 #include "cam_mem_mgr_api.h"
 
@@ -1960,11 +1963,17 @@ static int cam_ife_csid_ver2_handle_event_err(
 			cam_ife_csid_ver2_print_debug_reg_status(csid_hw, res);
 			path_cfg = (struct cam_ife_csid_ver2_path_cfg *)res->res_priv;
 			evt.res_id   = res->res_id;
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+			if (1) {
+#endif
 			CAM_ERR(CAM_ISP,
 				"csid[%u] Res:%s Err 0x%x status 0x%x time_stamp: %lld:%09lld",
 				csid_hw->hw_intf->hw_idx, res->res_name, err_type,
 				irq_status, path_cfg->error_ts.tv_sec,
 				path_cfg->error_ts.tv_nsec);
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+			}
+#endif
 		} else {
 			CAM_ERR(CAM_ISP,
 				"csid[%u] Rx Err: 0x%x status 0x%x",
@@ -2186,6 +2195,12 @@ static int cam_ife_csid_ver2_rx_err_process_bottom_half(
 			event_type |= CAM_ISP_HW_ERROR_CSID_UNBOUNDED_FRAME;
 			CAM_ERR_BUF(CAM_ISP, log_buf, CAM_IFE_CSID_LOG_BUF_LEN, &len,
 				"UNBOUNDED_FRAME: Frame started with EOF or No EOF");
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+			{
+				char fb_payload[PAYLOAD_LENGTH] = {0};
+				KEVENT_FB_FRAME_ERROR(fb_payload, "UNBOUNDED FRAME", (csid_hw->rx_cfg.phy_sel - 1));
+			}
+#endif
 			CAM_ERR(CAM_ISP, "CSID[%u] Fatal Errors: %s",
 				csid_hw->hw_intf->hw_idx, log_buf);
 		}
@@ -2651,7 +2666,7 @@ static void cam_ife_csid_ver2_print_debug_reg_status(
 		val3 = cam_io_r_mb(mem_base +
 			csid_reg->cmn_reg->test_bus_debug);
 #ifdef OPLUS_FEATURE_CAMERA_COMMON
-	if(print_flag){
+	if (1) {
 		CAM_INFO(CAM_ISP,
 			"CSID:%u debug_camif_0: 0x%x debug_camif_1: 0x%x halt_status: 0x%x test_bus: %s test_bus_val: 0x%x for res: %s ",
 			csid_hw->hw_intf->hw_idx, val0, val1, val2,
@@ -3182,8 +3197,15 @@ static int cam_ife_csid_ver2_ipp_bottom_half(
 		err_mask, irq_status_ipp, payload);
 
 	if (err_type || out_of_sync_fatal) {
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+		if (out_of_sync_fatal) {
+			err_type = CAM_ISP_HW_ERROR_CSID_SENSOR_FRAME_DROP;
+			atomic_set(&path_cfg->switch_out_of_sync_cnt, 0);
+		}
+#else
 		if (out_of_sync_fatal)
 			err_type = CAM_ISP_HW_ERROR_CSID_SENSOR_FRAME_DROP;
+#endif
 
 		/* Mask off all the irqs for Fatal errors */
 		if (irq_status_ipp & path_reg->fatal_err_mask) {
@@ -3831,14 +3853,24 @@ int cam_ife_csid_ver2_reset(void *hw_priv,
 		break;
 
 	case CAM_IFE_CSID_RESET_GLOBAL_HW_ONLY:
-		rc = cam_ife_csid_ver2_internal_reset(csid_hw,
+		rc = cam_ife_csid_ver2_internal_reset(
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+			csid_hw, reset->power_on_reset,
+#else
+			csid_hw,
+#endif
 			CAM_IFE_CSID_RESET_CMD_HW_RST,
 			CAM_IFE_CSID_RESET_LOC_COMPLETE,
 			CAM_CSID_HALT_IMMEDIATELY);
 		break;
 
 	case CAM_IFE_CSID_RESET_GLOBAL_IRQ_CNTRL:
-		rc = cam_ife_csid_ver2_internal_reset(csid_hw,
+		rc = cam_ife_csid_ver2_internal_reset(
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+			csid_hw, reset->power_on_reset,
+#else
+			csid_hw,
+#endif
 			CAM_IFE_CSID_RESET_CMD_IRQ_CTRL,
 			CAM_IFE_CSID_RESET_LOC_COMPLETE,
 			CAM_CSID_HALT_IMMEDIATELY);
@@ -7429,6 +7461,9 @@ int cam_ife_csid_ver2_stop(void *hw_priv,
 
 	/* Issue a halt & reset to ensure there is no HW activity post the halt block */
 	reset.reset_type = CAM_IFE_CSID_RESET_PATH;
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+	reset.power_on_reset = false;
+#endif
 	rc = cam_ife_csid_ver2_reset(hw_priv, &reset,
 		sizeof(struct cam_csid_reset_cfg_args));
 

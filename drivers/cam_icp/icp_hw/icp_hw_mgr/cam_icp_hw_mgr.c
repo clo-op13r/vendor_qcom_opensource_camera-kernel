@@ -6098,7 +6098,10 @@ static int cam_icp_mgr_send_config_io(struct cam_icp_hw_ctx_data *ctx_data,
 			ctx_data->ctx_id_string);
 	if (!rem_jiffies) {
 #ifdef OPLUS_FEATURE_CAMERA_COMMON
-		KEVENT_FB_FRAME_ERROR(fb_payload, "FW response timeout",ctx_data->ctx_id);
+		{
+			char fb_payload[PAYLOAD_LENGTH] = {0};
+			KEVENT_FB_FRAME_ERROR(fb_payload, "FW response timeout",ctx_data->ctx_id);
+		}
 #endif
 		/* send specific error for io config failure */
 		rc = -EREMOTEIO;

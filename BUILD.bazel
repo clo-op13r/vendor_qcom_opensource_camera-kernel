@@ -17,12 +17,28 @@ ddk_headers(
 
 driver_header_globs = [
     "drivers/**/*.h",
+    "drivers/oplus/cam_sensor_module/cam_utils/oplus_cam_trace.c",
     "drivers/camera_main.h",
     "dt-bindings/msm-camera.h",
 ]
 
 # Generated list with: find drivers -type f -name '*.h' -printf '"%h",\n' | sort -u
 driver_includes = [
+    "drivers/oplus/cam_sensor_module/cam_actuator",
+    "drivers/oplus/cam_sensor_module/cam_cci",
+    "drivers/oplus/cam_sensor_module/cam_eeprom",
+    "drivers/oplus/cam_sensor_module/cam_ois",
+    "drivers/oplus/cam_sensor_module/cam_ois/onsemi_fw",
+    "drivers/oplus/cam_sensor_module/cam_ois/onsemi_fw/BU24721",
+    "drivers/oplus/cam_sensor_module/cam_ois/onsemi_fw/DW9786",
+    "drivers/oplus/cam_sensor_module/cam_ois/onsemi_fw/LC898124",
+    "drivers/oplus/cam_sensor_module/cam_ois/onsemi_fw/LC898128",
+    "drivers/oplus/cam_sensor_module/cam_ois/onsemi_fw/LC898129",
+    "drivers/oplus/cam_sensor_module/cam_ois/onsemi_fw/SEM1217S",
+    "drivers/oplus/cam_sensor_module/cam_sensor",
+    "drivers/oplus/cam_sensor_module/cam_tof8801",
+    "drivers/oplus/cam_sensor_module/cam_tof8801/include",
+    "drivers/oplus/cam_sensor_module/cam_utils",
     "drivers",
     "drivers/cam_cdm",
     "drivers/cam_core",

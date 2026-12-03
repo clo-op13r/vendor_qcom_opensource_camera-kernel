@@ -10,6 +10,7 @@
 #include "cam_mem_mgr_api.h"
 
 #define I2C_REG_MAX_BUF_SIZE   8
+static int i2c_lookahead_en;
 
 static int32_t cam_qup_i2c_rxdata(
 	struct i2c_client *dev_client, unsigned char *rxdata,

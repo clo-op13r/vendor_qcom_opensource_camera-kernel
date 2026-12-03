@@ -212,6 +212,20 @@ struct cam_sensor_ctrl_t {
 	bool                           csid_cid_valid;
 	struct cci_sync_info           sync_cfg;
 	bool                           has_sync_cfg;
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+	int                            is_support_laser;
+	int                            pid;
+	struct mutex                   sensor_power_state_mutex;
+	struct mutex                   sensor_initsetting_mutex;
+	enum cam_sensor_power_state    sensor_power_state;
+	enum cam_sensor_setting_state  sensor_initsetting_state;
+	struct task_struct             *sensor_open_thread;
+	struct cam_sensor_i2c_reg_setting sensor_init_setting;
+	struct cam_sensor_qsc_setting  sensor_qsc_setting;
+	int                            is_update_wide_to_sleep;
+	bool                           is_surpport_wr_burst;
+	int                            enable_tele_streamoff_delay;
+#endif
 };
 
 /**

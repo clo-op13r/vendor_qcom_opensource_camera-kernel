@@ -151,10 +151,6 @@ int32_t camera_io_dev_read_seq(struct camera_io_master *io_master_info,
 int32_t camera_io_dev_write(struct camera_io_master *io_master_info,
 	struct cam_sensor_i2c_reg_setting *write_setting)
 {
-#ifdef OPLUS_FEATURE_CAMERA_COMMON
-	char trace[64] = {0};
-	int32_t ret = 0;
-#endif
 	if (!write_setting || !io_master_info) {
 		CAM_ERR(CAM_SENSOR_IO,
 			"Input parameters not valid ws: %pK ioinfo: %pK",
@@ -187,6 +183,10 @@ int32_t camera_io_dev_read_append_write(
 	struct camera_io_master *io_master_info,
 	struct cam_sensor_i2c_reg_setting *write_setting)
 {
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+	char trace[64] = {0};
+	int32_t ret = 0;
+#endif
 
 	if (!write_setting || !io_master_info) {
 		CAM_ERR(CAM_SENSOR,
@@ -208,7 +208,7 @@ int32_t camera_io_dev_read_append_write(
 		trace_int(trace, 0);
 		return ret;
 	case I2C_MASTER:
-		snprintf(trace, sizeof(trace), "KMD 0x%x I2C Write", io_master_info->client->addr);
+		snprintf(trace, sizeof(trace), "KMD 0x%x I2C Write", io_master_info->qup_client->i2c_client->addr);
 		trace_int(trace, write_setting->size);
 		ret = cam_qup_i2c_write_table(io_master_info, write_setting);
 		trace_int(trace, 0);
@@ -235,6 +235,7 @@ int32_t camera_io_dev_read_append_write(
 		CAM_ERR(CAM_SENSOR, "Invalid Master Type:%d", io_master_info->master_type);
 	}
 #endif
+
 	return -EINVAL;
 }
 
@@ -293,7 +294,7 @@ int32_t camera_io_dev_write_continuous(struct camera_io_master *io_master_info,
 		trace_int(trace, 0);
 		return ret;
 	case I2C_MASTER:
-		snprintf(trace, sizeof(trace), "KMD 0x%x Continuous I2C Write", io_master_info->client->addr);
+		snprintf(trace, sizeof(trace), "KMD 0x%x Continuous I2C Write", io_master_info->qup_client->i2c_client->addr);
 		trace_int(trace, write_setting->size);
 		ret = cam_qup_i2c_write_continuous_table(io_master_info,
 			write_setting, cam_sensor_i2c_write_flag);
@@ -323,6 +324,7 @@ int32_t camera_io_dev_write_continuous(struct camera_io_master *io_master_info,
 	default:
 		CAM_ERR(CAM_SENSOR_IO, "Invalid Master Type:%d", io_master_info->master_type);
 	}
+#endif
 
 	return -EINVAL;
 }
@@ -496,7 +498,7 @@ int32_t camera_io_gpio_halt(struct camera_io_master *io_master_info)
 	default:
 		CAM_ERR(CAM_SENSOR, "Invalid Master Type:%d", io_master_info->master_type);
 	}
-#endif
+
 	return -EINVAL;
 }
 

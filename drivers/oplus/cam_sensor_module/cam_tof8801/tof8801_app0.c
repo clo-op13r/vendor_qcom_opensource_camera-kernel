@@ -1249,7 +1249,7 @@ void tof8801_app0_process_irq(void *tof_chip, char int_stat)
 		if (chip->driver_debug) {
 			dev_info(&chip->client->dev, "IRQ: Received DIAG interrupt");
 			dev_info(&chip->client->dev,
-			"IRQ: STATE: %#x diagNum: %#hhx diagHistSize: %#hhx tdcAvail: %#hhx",
+			"IRQ: STATE: %#x diagNum: %#hhx diagHistSize: %#hx tdcAvail: %#hhx",
 			chip->app0_app.ctrl_frame.buf[OL_STATE_OFFSET],
 			diag_info.diagNum, diag_info.size, diag_info.tdcAvail);
 		}

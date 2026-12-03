@@ -293,6 +293,13 @@ struct i2c_data_settings {
 	struct i2c_settings_array reg_bank_unlock_settings;
 	struct i2c_settings_array reg_bank_lock_settings;
 	struct i2c_settings_array immediate_settings;
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+	struct i2c_settings_array resolution_settings;
+	struct i2c_settings_array lsc_settings;
+	struct i2c_settings_array qsc_settings;
+	struct i2c_settings_array awbotp_settings;
+	struct i2c_settings_array pdc_settings;
+#endif
 };
 
 struct cam_sensor_power_ctrl_t {

@@ -1143,12 +1143,6 @@ static int32_t cam_sensor_i2c_modes_util(
 			return rc;
 		}
 	}
- #ifdef OPLUS_FEATURE_CAMERA_COMMON
-	if(opcode == CAM_SENSOR_PACKET_OPCODE_SENSOR_INITIAL_CONFIG)
-	{
-		s_ctrl->sensor_initsetting_state = CAM_SENSOR_SETTING_WRITE_SUCCESS;
-	}
-#endif
 	return rc;
 }
 

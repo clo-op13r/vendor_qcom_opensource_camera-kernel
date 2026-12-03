@@ -3816,7 +3816,7 @@ static int __cam_isp_ctx_notify_sof_in_activated_state(
 	struct cam_isp_hw_epoch_event_data *epoch_done_event_data =
 			(struct cam_isp_hw_epoch_event_data *)evt_data;
 #ifdef OPLUS_FEATURE_CAMERA_COMMON
-	char trace[64] = {0};
+	char __maybe_unused trace[64] = {0};
 #endif
 	struct cam_ctx_request *last_req = NULL;
 	bool send_sof_timestamp = false;

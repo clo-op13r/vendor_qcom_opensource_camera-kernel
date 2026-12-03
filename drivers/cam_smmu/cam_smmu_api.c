@@ -5356,7 +5356,7 @@ static int cam_populate_smmu_context_banks(struct device *dev,
 		goto end;
 	}
 
-	dma_set_max_seg_size(dev, DMA_BIT_MASK(32));
+	dma_set_max_seg_size(dev, U32_MAX);
 	dma_set_seg_boundary(dev, (unsigned long)DMA_BIT_MASK(64));
 
 	if (iommu_cb_set.is_expanded_memory) {

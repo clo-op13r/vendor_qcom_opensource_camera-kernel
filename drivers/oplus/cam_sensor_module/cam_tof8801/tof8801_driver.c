@@ -3033,7 +3033,7 @@ gen_err:
 	return error;
 }
 
-static int tof_probe(struct i2c_client *client, const struct i2c_device_id *idp)
+static int tof_probe(struct i2c_client *client)
 {
 	struct tof_sensor_chip *tof_chip;
 	int error = 0;

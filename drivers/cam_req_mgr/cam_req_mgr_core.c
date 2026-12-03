@@ -4229,9 +4229,12 @@ int cam_req_mgr_process_add_req(void *priv, void *data)
 	trace_cam_req_mgr_add_req(link, idx, add_req, tbl, device);
 
 #ifdef OPLUS_FEATURE_CAMERA_COMMON
-	snprintf(trace, sizeof(trace), "KMD %d_2 AddRequest %d_%s", add_req->link_hdl, device->dev_info.dev_id, device->dev_info.name);
-	trace_int(trace, add_req->req_id);
-	trace_int(trace, 0);
+	{
+		char trace[64];
+		snprintf(trace, sizeof(trace), "KMD %d_2 AddRequest %d_%s", add_req->link_hdl, device->dev_info.dev_id, device->dev_info.name);
+		trace_int(trace, add_req->req_id);
+		trace_int(trace, 0);
+	}
 #endif
 
 	if (slot->req_ready_map == tbl->dev_mask) {
@@ -7296,9 +7299,12 @@ int cam_req_mgr_schedule_request(
 	CAM_DBG(CAM_REQ, "Open req %lld on link 0x%x with sync_mode %d",
 		sched_req->req_id, sched_req->link_hdl, sched_req->sync_mode);
 #ifdef OPLUS_FEATURE_CAMERA_COMMON
-	snprintf(trace, sizeof(trace), "KMD %d_1 OpenRequest", sched_req->link_hdl);
-	trace_ll(trace, sched_req->req_id);
-	trace_int(trace, 0);
+	{
+		char trace[64];
+		snprintf(trace, sizeof(trace), "KMD %d_1 OpenRequest", sched_req->link_hdl);
+		trace_ll(trace, sched_req->req_id);
+		trace_int(trace, 0);
+	}
 #endif
 end:
 	mutex_unlock(&g_crm_core_dev->crm_lock);
