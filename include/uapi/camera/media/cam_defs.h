@@ -1175,4 +1175,8 @@ struct cam_update_sensor_stream_cfg_cmd {
 	__u64        reserved;
 };
 
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+    #include "oplus/media/oplus_cam_defs.h"
+#endif
+
 #endif /* __UAPI_CAM_DEFS_H__ */

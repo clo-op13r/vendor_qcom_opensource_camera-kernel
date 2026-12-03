@@ -232,6 +232,9 @@ static int cam_eeprom_get_dt_data(struct cam_eeprom_ctrl_t *e_ctrl)
 		CAM_ERR(CAM_EEPROM, "No/Error EEPROM GPIOs");
 		return -EINVAL;
 	}
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
+	cam_eeprom_parse_dt_oem(e_ctrl, of_node);
+ #endif
 
 	return rc;
 }

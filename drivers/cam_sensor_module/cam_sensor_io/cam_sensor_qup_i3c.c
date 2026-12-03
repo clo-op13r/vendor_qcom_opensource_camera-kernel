@@ -9,11 +9,6 @@
 
 #define I3C_REG_MAX_BUF_SIZE   8
 
-static int i3c_lookahead_en = 1;
-module_param(i3c_lookahead_en, uint, 0644);
-MODULE_PARM_DESC(i3c_lookahead_en,
-	"Flag to enable/disable BURST/Lookahead register packing for I3C QUP");
-
 static int cam_qup_i3c_rxdata(struct i3c_device *dev_client, unsigned char *rxdata,
 	enum camera_sensor_i2c_type addr_type, int data_length)
 {

@@ -51,7 +51,9 @@
 #define ICP_WORKQ_TASK_MSG_TYPE 2
 
 #define ICP_DEVICE_IDLE_TIMEOUT 400
-
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+#include "oplus_cam_kevent_fb.h"
+#endif
 /*
  * If synx fencing is enabled, send FW memory mapping
  * for synx hw_mutex, ipc hw_mutex, synx global mem
@@ -4886,6 +4888,11 @@ static int cam_icp_mgr_abort_handle(struct cam_icp_hw_ctx_data *ctx_data)
 	if (atomic_read(&hw_mgr->recovery))
 		return 0;
 
+	if (ctx_data->state == CAM_ICP_CTX_STATE_RELEASE || !hw_mgr) {
+		CAM_ERR(CAM_ICP, "ctx data has been released");
+		return 0;
+	}
+
 	rc = cam_icp_mgr_populate_abort_cmd(ctx_data, &abort_cmd);
 	if (rc)
 		return rc;
@@ -6090,6 +6097,9 @@ static int cam_icp_mgr_send_config_io(struct cam_icp_hw_ctx_data *ctx_data,
 			"%s: FW response timeout for send IO cfg handle command on",
 			ctx_data->ctx_id_string);
 	if (!rem_jiffies) {
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+		KEVENT_FB_FRAME_ERROR(fb_payload, "FW response timeout",ctx_data->ctx_id);
+#endif
 		/* send specific error for io config failure */
 		rc = -EREMOTEIO;
 		cam_icp_dump_debug_info(hw_mgr, false);

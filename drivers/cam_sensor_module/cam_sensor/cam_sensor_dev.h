@@ -42,6 +42,30 @@ enum cam_sensor_state_t {
 	CAM_SENSOR_START,
 };
 
+/*add for sensor power up in advance*/
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+enum cam_sensor_power_state {
+        CAM_SENSOR_POWER_OFF,
+        CAM_SENSOR_POWER_ON,
+};
+
+enum cam_sensor_setting_state {
+        CAM_SENSOR_SETTING_WRITE_INVALID,
+        CAM_SENSOR_SETTING_WRITE_SUCCESS,
+};
+
+struct cam_sensor_qsc_setting {
+	uint32_t                          qsc_reg_addr;
+	uint32_t                          eeprom_slave_addr;
+	uint32_t                          qsc_data_size;
+	uint32_t                          enable_qsc_write_in_advance;
+	uint32_t                          write_qsc_addr;
+	bool                              read_qsc_success;
+	struct cam_sensor_i2c_reg_setting qsc_setting;
+	enum cam_sensor_setting_state     qscsetting_state;
+};
+#endif
+
 /**
  * struct sensor_intf_params
  * @device_hdl: Device Handle

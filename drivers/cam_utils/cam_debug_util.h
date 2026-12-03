@@ -64,6 +64,7 @@ enum cam_debug_module_id {
 	CAM_DMA_FENCE,           /* bit 34 */
 	CAM_SENSOR_UTIL,         /* bit 35 */
 	CAM_SYNX,                /* bit 36 */
+	CAM_TOF,                 /* bit 37 */
 	CAM_VMRM,                /* bit 37 */
 	CAM_IO_DUMP,             /* bit 38 */
 	CAM_SENSOR_IO,           /* bit 39 */
@@ -127,6 +128,7 @@ static const char *cam_debug_mod_name[CAM_DBG_MOD_MAX] = {
 	[CAM_DMA_FENCE]   = "CAM-DMA-FENCE",
 	[CAM_SENSOR_UTIL] = "CAM-SENSOR-UTIL",
 	[CAM_SYNX]        = "CAM_SYNX",
+	[CAM_TOF]         = "CAM_TOF",
 	[CAM_VMRM]        = "CAM-VMRM",
 	[CAM_IO_DUMP]     = "CAM-IO-DUMP",
 	[CAM_SENSOR_IO]   = "CAM-SENSOR-IO",

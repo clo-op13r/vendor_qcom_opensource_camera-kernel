@@ -5952,6 +5952,10 @@ static int cam_tfe_hw_mgr_handle_csid_event(
 			&recovery_data);
 		break;
 	}
+	case CAM_ISP_HW_ERROR_CSID_PKT_PAYLOAD_CORRUPTED: {
+		error_event_data.error_type = err_type;
+		break;
+	}
 	default:
 		break;
 	}

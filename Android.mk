@@ -13,7 +13,7 @@ LOCAL_PATH := $(call my-dir)
 # Path to DLKM make scripts
 DLKM_DIR := $(TOP)/device/qcom/common/dlkm
 
-LOCAL_MODULE_DDK_BUILD := true
+LOCAL_MODULE_DDK_BUILD := false
 
 ifneq ($(TARGET_BOARD_PLATFORM),)
 LOCAL_MODULE_DDK_EXTRA_ARGS := "--//vendor/qcom/opensource/camera-kernel:project_name=$(TARGET_BOARD_PLATFORM)"

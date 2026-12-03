@@ -11,11 +11,6 @@
 
 #define I2C_REG_MAX_BUF_SIZE   8
 
-static int i2c_lookahead_en = 1;
-module_param(i2c_lookahead_en, uint, 0644);
-MODULE_PARM_DESC(i2c_lookahead_en,
-	"Flag to enable/disable BURST/Lookahead register packing for I2C QUP");
-
 static int32_t cam_qup_i2c_rxdata(
 	struct i2c_client *dev_client, unsigned char *rxdata,
 	enum camera_sensor_i2c_type addr_type,
