@@ -2178,6 +2178,8 @@ int32_t cam_sensor_driver_cmd(struct cam_sensor_ctrl_t *s_ctrl,
 			{
 				rc = cam_sensor_apply_settings(s_ctrl, 0,
 					pkt_opcode);
+				if (rc == 0)
+					s_ctrl->sensor_initsetting_state = CAM_SENSOR_SETTING_WRITE_SUCCESS;
 			}
 			else
 			{
@@ -2208,6 +2210,13 @@ int32_t cam_sensor_driver_cmd(struct cam_sensor_ctrl_t *s_ctrl,
 #endif
 				rc = cam_sensor_apply_settings(s_ctrl, 0,
 					pkt_opcode);
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+				if (rc == 0) {
+					mutex_lock(&(s_ctrl->sensor_initsetting_mutex));
+					s_ctrl->sensor_initsetting_state = CAM_SENSOR_SETTING_WRITE_SUCCESS;
+					mutex_unlock(&(s_ctrl->sensor_initsetting_mutex));
+				}
+#endif
 			}
 			s_ctrl->i2c_data.init_settings.request_id = -1;
 
