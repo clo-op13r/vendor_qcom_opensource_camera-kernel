@@ -685,7 +685,7 @@ static int cam_sensor_handle_read_append_write(
 		i2c_list->i2c_settings.reg_setting[cnt].reg_data =
 			cam_cmd_i2c_rd_append_wr->random_wr_payload[cnt].reg_data;
 		i2c_list->i2c_settings.reg_setting[cnt].data_mask =
-			cam_cmd_i2c_rd_append_wr->random_wr_payload[cnt].mask;
+			0;
 	}
 	*offset = cnt;
 	*list = &(i2c_list->list);

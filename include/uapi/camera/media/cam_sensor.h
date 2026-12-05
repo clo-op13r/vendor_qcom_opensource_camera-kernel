@@ -670,7 +670,6 @@ struct i2c_rdwr_header {
 struct i2c_random_wr_payload {
 	__u32     reg_addr;
 	__u32     reg_data;
-	__u32     mask;
 } __attribute__((packed));
 
 /**
