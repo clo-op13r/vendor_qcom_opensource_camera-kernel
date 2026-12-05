@@ -8087,7 +8087,7 @@ static int cam_ife_mgr_acquire_get_unified_structure_v0(
 
 	for (i = 0; i < in->num_out_res; i++) {
 		in_port->data[i].res_type     = in->data_flex[i].res_type;
-		in_port->data[i].acquired_res_type = in->data[i].res_type;
+		in_port->data[i].acquired_res_type = in->data_flex[i].res_type;
 		in_port->data[i].format       = in->data_flex[i].format;
 		in_port->data[i].width        = in->data_flex[i].width;
 		in_port->data[i].height       = in->data_flex[i].height;
@@ -8566,7 +8566,7 @@ static int cam_ife_mgr_acquire_get_unified_structure_v2(
 
 	for (i = 0; i < in_port->num_out_res; i++) {
 		in_port->data[i].res_type     = in->data_flex[i].res_type;
-		in_port->data[i].acquired_res_type = in->data[i].res_type;
+		in_port->data[i].acquired_res_type = in->data_flex[i].res_type;
 		in_port->data[i].format       = in->data_flex[i].format;
 		in_port->data[i].width        = in->data_flex[i].width;
 		in_port->data[i].height       = in->data_flex[i].height;
