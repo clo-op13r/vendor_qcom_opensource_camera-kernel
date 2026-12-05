@@ -441,17 +441,6 @@ static int cam_sensor_i2c_component_bind(struct device *dev,
 	mutex_init(&(s_ctrl->sensor_initsetting_mutex));
 	s_ctrl->sensor_power_state = CAM_SENSOR_POWER_OFF;
 	s_ctrl->sensor_initsetting_state = CAM_SENSOR_SETTING_WRITE_INVALID;
-#endif
-#ifdef OPLUS_FEATURE_CAMERA_COMMON
-	INIT_LIST_HEAD(&(s_ctrl->i2c_data.resolution_settings.list_head));
-	INIT_LIST_HEAD(&(s_ctrl->i2c_data.lsc_settings.list_head));
-	INIT_LIST_HEAD(&(s_ctrl->i2c_data.qsc_settings.list_head));
-	INIT_LIST_HEAD(&(s_ctrl->i2c_data.awbotp_settings.list_head));
-	INIT_LIST_HEAD(&(s_ctrl->i2c_data.pdc_settings.list_head));
-	mutex_init(&(s_ctrl->sensor_power_state_mutex));
-	mutex_init(&(s_ctrl->sensor_initsetting_mutex));
-	s_ctrl->sensor_power_state = CAM_SENSOR_POWER_OFF;
-	s_ctrl->sensor_initsetting_state = CAM_SENSOR_SETTING_WRITE_INVALID;
 	s_ctrl->sensor_qsc_setting.qscsetting_state = CAM_SENSOR_SETTING_WRITE_INVALID;
 #endif
 	INIT_LIST_HEAD(&(s_ctrl->i2c_data.immediate_settings.list_head));
@@ -741,6 +730,18 @@ static int cam_sensor_component_bind(struct device *dev,
 	INIT_LIST_HEAD(&(s_ctrl->i2c_data.reg_bank_unlock_settings.list_head));
 	INIT_LIST_HEAD(&(s_ctrl->i2c_data.reg_bank_lock_settings.list_head));
 	INIT_LIST_HEAD(&(s_ctrl->i2c_data.read_settings.list_head));
+#ifdef OPLUS_FEATURE_CAMERA_COMMON
+	INIT_LIST_HEAD(&(s_ctrl->i2c_data.resolution_settings.list_head));
+	INIT_LIST_HEAD(&(s_ctrl->i2c_data.lsc_settings.list_head));
+	INIT_LIST_HEAD(&(s_ctrl->i2c_data.qsc_settings.list_head));
+	INIT_LIST_HEAD(&(s_ctrl->i2c_data.awbotp_settings.list_head));
+	INIT_LIST_HEAD(&(s_ctrl->i2c_data.pdc_settings.list_head));
+	mutex_init(&(s_ctrl->sensor_power_state_mutex));
+	mutex_init(&(s_ctrl->sensor_initsetting_mutex));
+	s_ctrl->sensor_power_state = CAM_SENSOR_POWER_OFF;
+	s_ctrl->sensor_initsetting_state = CAM_SENSOR_SETTING_WRITE_INVALID;
+	s_ctrl->sensor_qsc_setting.qscsetting_state = CAM_SENSOR_SETTING_WRITE_INVALID;
+#endif
 	INIT_LIST_HEAD(&(s_ctrl->i2c_data.immediate_settings.list_head));
 
 	for (i = 0; i < MAX_PER_FRAME_ARRAY; i++) {
