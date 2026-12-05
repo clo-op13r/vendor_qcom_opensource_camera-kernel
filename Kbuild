@@ -89,6 +89,7 @@ ccflags-$(TARGET_SYNX_ENABLE) += -I$(SYNXVENDORDIR)/include/uapi/synx/media
 ccflags-$(TARGET_SYNX_ENABLE) += -I$(SYNXVENDORDIR)/msm/synx
 ccflags-$(TARGET_SYNX_ENABLE) += -DCONFIG_TARGET_SYNX_ENABLE=1
 ccflags-y += -I$(CAMERA_KERNEL_ROOT)/../securemsm-kernel/
+ccflags-y += -fstrict-flex-arrays=0
 ccflags-y += -I$(CAMERA_KERNEL_ROOT)/../securemsm-kernel/include/
 ccflags-y += $(LE_EXTRA_CFLAGS)
 

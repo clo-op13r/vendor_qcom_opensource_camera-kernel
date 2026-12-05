@@ -269,7 +269,7 @@ def _define_module(target, variant):
             },
         },
         local_defines = ["OPLUS_FEATURE_CAMERA_COMMON"],
-        copts = ["-include", "$(location :camera_banner)"],
+        copts = ["-include", "$(location :camera_banner)", "-fstrict-flex-arrays=0"],
         deps = deps,
         kconfig = "Kconfig",
         defconfig = "{}_defconfig_generated".format(tv),
