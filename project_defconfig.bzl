@@ -19,18 +19,31 @@ dependency_config = [
 	"CONFIG_MSM_MMRM=y",
 ]
 
-project_configs = select({
-    # Project-specific configs
-    ":no_project": [],
-    ":pineapple": dependency_config + [
-        "CONFIG_SPECTRA_SECURE_CAMNOC_REG_UPDATE=y",
-    ],
-    ":sun": dependency_config + [
-        "CONFIG_SPECTRA_SECURE_DYN_PORT_CFG=y",
-        "CONFIG_SPECTRA_SECURE_CAMNOC_REG_UPDATE=y",
-    ],
-    ":canoe": [],
-})
+def _get_target_default_configs(target):
+    if target == "pineapple":
+        return dependency_config + [
+            "CONFIG_SPECTRA_SECURE_CAMNOC_REG_UPDATE=y",
+        ]
+    if target == "sun":
+        return dependency_config + [
+            "CONFIG_SPECTRA_SECURE_DYN_PORT_CFG=y",
+            "CONFIG_SPECTRA_SECURE_CAMNOC_REG_UPDATE=y",
+        ]
+    return []
+
+def _get_project_configs(target):
+    return select({
+        # Project-specific configs
+        ":no_project": _get_target_default_configs(target),
+        ":pineapple": dependency_config + [
+            "CONFIG_SPECTRA_SECURE_CAMNOC_REG_UPDATE=y",
+        ],
+        ":sun": dependency_config + [
+            "CONFIG_SPECTRA_SECURE_DYN_PORT_CFG=y",
+            "CONFIG_SPECTRA_SECURE_CAMNOC_REG_UPDATE=y",
+        ],
+        ":canoe": [],
+    })
 
 """
 Return a label which defines a project-specific defconfig snippet to be
@@ -43,7 +56,7 @@ def get_project_defconfig(target, variant):
     write_file(
         name = rule_name,
         out = "{}.generated".format(rule_name),
-        content = common_configs + project_configs + [""],
+        content = common_configs + _get_project_configs(target) + [""],
     )
 
     return rule_name
