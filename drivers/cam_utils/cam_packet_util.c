@@ -177,6 +177,13 @@ int cam_packet_util_get_kmd_buffer(struct cam_packet *packet,
 	if (rc)
 		return rc;
 
+	if (cmd_desc->offset % sizeof(*cpu_addr) ||
+		packet->kmd_cmd_buf_offset % sizeof(*cpu_addr)) {
+		CAM_ERR(CAM_UTIL, "Unaligned command offset %u or KMD offset %u",
+			cmd_desc->offset, packet->kmd_cmd_buf_offset);
+		return -EINVAL;
+	}
+
 	rc = cam_packet_util_get_cmd_mem_addr(cmd_desc->mem_handle, &cpu_addr,
 		&len);
 	if (rc)
