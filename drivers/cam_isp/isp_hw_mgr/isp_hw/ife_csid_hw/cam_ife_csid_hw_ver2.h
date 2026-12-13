@@ -268,6 +268,8 @@ enum cam_ife_csid_ver2_stored_irq_masks {
  * @qcfa_bin    :           qcfa binning enable/disable on path
  * @hor_ver_bin :           horizontal vertical binning enable/disable on path
  * @num_bytes_out:          Number of bytes out
+ * @top_irq_handle:         Top IRQ subscription handle
+ * @top_irq_idx:            Top controller index used by the path IRQ
  * @irq_handle:             IRQ handle
  * @err_irq_handle:         Error IRQ handle
  * @discard_irq_handle:     IRQ handle for SOF when discarding initial frames
@@ -319,6 +321,7 @@ struct cam_ife_csid_ver2_path_cfg {
 	uint32_t                             hor_ver_bin;
 	uint32_t                             num_bytes_out;
 	uint32_t                             top_irq_handle;
+	uint32_t                             top_irq_idx;
 	uint32_t                             irq_handle;
 	uint32_t                             err_irq_handle;
 	uint32_t                             discard_irq_handle;

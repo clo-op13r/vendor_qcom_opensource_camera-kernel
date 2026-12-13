@@ -3939,23 +3939,23 @@ static inline void cam_ife_csid_ver2_maskout_path_irqs(
 
 	if (path_cfg->top_irq_handle) {
 		rc = cam_irq_controller_unsubscribe_irq(
-			csid_hw->top_irq_controller[CAM_IFE_CSID_TOP_IRQ_STATUS_REG0],
+			csid_hw->top_irq_controller[path_cfg->top_irq_idx],
 			path_cfg->top_irq_handle);
 		if (rc)
 			CAM_WARN(CAM_ISP,
 				"Failed to unsubscribe path irq in top CSID:%u rc: %d",
 				csid_hw->hw_intf->hw_idx, rc);
 
+		rc = cam_irq_controller_unregister_dependent(
+			csid_hw->top_irq_controller[path_cfg->top_irq_idx],
+			csid_hw->path_irq_controller[res_id]);
+		if (rc)
+			CAM_WARN(CAM_ISP,
+				"Failed to unregister path dependent with top CSID:%u rc: %d",
+				csid_hw->hw_intf->hw_idx, rc);
+
 		path_cfg->top_irq_handle = 0;
 	}
-
-	rc = cam_irq_controller_unregister_dependent(
-		csid_hw->top_irq_controller[CAM_IFE_CSID_TOP_IRQ_STATUS_REG0],
-		csid_hw->path_irq_controller[res_id]);
-	if (rc)
-		CAM_WARN(CAM_ISP,
-			"Failed to unregister path dependent with top CSID:%u rc: %d",
-			csid_hw->hw_intf->hw_idx, rc);
 }
 
 static inline void cam_ife_csid_ver2_disable_path_irqs_evts(
@@ -4003,24 +4003,23 @@ static inline void cam_ife_csid_ver2_disable_path_irqs_evts(
 
 	if (path_cfg->top_irq_handle) {
 		rc = cam_irq_controller_unsubscribe_irq_evt(
-			csid_hw->top_irq_controller[CAM_IFE_CSID_TOP_IRQ_STATUS_REG0],
+			csid_hw->top_irq_controller[path_cfg->top_irq_idx],
 			path_cfg->top_irq_handle);
 		if (rc)
 			CAM_WARN(CAM_ISP,
 				"Failed to unsubscribe path irq in top evt CSID:%u rc: %d",
 				csid_hw->hw_intf->hw_idx, rc);
 
+		rc = cam_irq_controller_unregister_dependent(
+			csid_hw->top_irq_controller[path_cfg->top_irq_idx],
+			csid_hw->path_irq_controller[res_id]);
+		if (rc)
+			CAM_WARN(CAM_ISP,
+				"Failed to unregister path dependent with top CSID:%u rc: %d",
+				csid_hw->hw_intf->hw_idx, rc);
+
 		path_cfg->top_irq_handle = 0;
 	}
-
-	rc =  cam_irq_controller_unregister_dependent(
-		csid_hw->top_irq_controller[CAM_IFE_CSID_TOP_IRQ_STATUS_REG0],
-		csid_hw->path_irq_controller[res_id]);
-	if (rc)
-		CAM_WARN(CAM_ISP,
-			"Failed to unregister path dependent with top CSID:%u rc: %d",
-			csid_hw->hw_intf->hw_idx, rc);
-
 }
 
 static int cam_ife_csid_ver2_disable_path(
@@ -5395,7 +5394,7 @@ static int cam_ife_csid_ver2_path_irq_subscribe(
 	uint32_t *top_irq_mask = NULL;
 	struct cam_ife_csid_ver2_path_cfg *path_cfg = res->res_priv;
 	struct cam_ife_csid_ver2_reg_info *csid_reg = csid_hw->core_info->csid_reg;
-	int i, rc = 0;
+	int i, irq_handle, rc = 0;
 	int top_index = -1;
 
 	for (i = CAM_IFE_CSID_TOP_IRQ_STATUS_REG0; i < csid_reg->num_top_regs; i++) {
@@ -5449,7 +5448,7 @@ static int cam_ife_csid_ver2_path_irq_subscribe(
 		}
 	}
 
-	path_cfg->top_irq_handle = cam_irq_controller_subscribe_irq(
+	irq_handle = cam_irq_controller_subscribe_irq(
 		csid_hw->top_irq_controller[top_index],
 		CAM_IRQ_PRIORITY_0,
 		top_irq_mask,
@@ -5457,12 +5456,13 @@ static int cam_ife_csid_ver2_path_irq_subscribe(
 		cam_ife_csid_ver2_handle_path_irq,
 		NULL, NULL, NULL, CAM_IRQ_EVT_GROUP_0);
 
-	if (path_cfg->top_irq_handle < 1) {
+	if (irq_handle < 1) {
 		CAM_ERR(CAM_ISP, "CSID[%u] subscribe top irq fail %s",
 			csid_hw->hw_intf->hw_idx, res->res_name);
 		rc = -EINVAL;
 		goto unsub_mc;
 	}
+	path_cfg->top_irq_handle = irq_handle;
 
 	rc = cam_irq_controller_register_dependent(csid_hw->top_irq_controller[top_index],
 		csid_hw->path_irq_controller[res->res_id], top_irq_mask);
@@ -5470,7 +5470,7 @@ static int cam_ife_csid_ver2_path_irq_subscribe(
 	if (rc)
 		goto unsub_top;
 
-	path_cfg->irq_handle = cam_irq_controller_subscribe_irq(
+	irq_handle = cam_irq_controller_subscribe_irq(
 		csid_hw->path_irq_controller[res->res_id],
 		CAM_IRQ_PRIORITY_1,
 		&dbg_frm_irq_mask,
@@ -5481,14 +5481,15 @@ static int cam_ife_csid_ver2_path_irq_subscribe(
 		&tasklet_bh_api,
 		CAM_IRQ_EVT_GROUP_0);
 
-	if (path_cfg->irq_handle < 1) {
+	if (irq_handle < 1) {
 		CAM_ERR(CAM_ISP, "CSID[%u] subscribe path irq fail %s",
 			csid_hw->hw_intf->hw_idx, res->res_name);
 		rc = -EINVAL;
 		goto unreg_path;
 	}
+	path_cfg->irq_handle = irq_handle;
 
-	path_cfg->err_irq_handle = cam_irq_controller_subscribe_irq(
+	irq_handle = cam_irq_controller_subscribe_irq(
 			csid_hw->path_irq_controller[res->res_id],
 			CAM_IRQ_PRIORITY_0,
 			&err_irq_mask,
@@ -5499,12 +5500,14 @@ static int cam_ife_csid_ver2_path_irq_subscribe(
 			&tasklet_bh_api,
 			CAM_IRQ_EVT_GROUP_0);
 
-	if (path_cfg->err_irq_handle < 1) {
+	if (irq_handle < 1) {
 		CAM_ERR(CAM_ISP, "CSID[%u] subscribe error irq fail %s",
 			csid_hw->hw_intf->hw_idx, res->res_name);
 		rc = -EINVAL;
 		goto unsub_path;
 	}
+	path_cfg->err_irq_handle = irq_handle;
+	path_cfg->top_irq_idx = top_index;
 	vfree(top_irq_mask);
 	return 0;
 
