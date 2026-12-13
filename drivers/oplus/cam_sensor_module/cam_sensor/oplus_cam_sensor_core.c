@@ -1448,22 +1448,23 @@ int cam_sensor_start(struct cam_sensor_ctrl_t *s_ctrl, void *arg)
 	int i = 0;
 	struct cam_control *cmd = (struct cam_control *)arg;
 	struct cam_sensor_i2c_reg_array *reg_setting = NULL;
-	struct cam_oem_initsettings *initsettings = vzalloc(sizeof(struct cam_oem_initsettings));
+	struct cam_oem_initsettings *initsettings = NULL;
 	bool m_support_burst = FALSE;
-	if (initsettings == NULL) {
-		CAM_ERR(CAM_EEPROM, "failed to allocate memory!!!!");
-		return rc;
-	}
-	if (!s_ctrl || !cmd)
-	{
+
+	if (!s_ctrl || !cmd) {
 		CAM_ERR(CAM_SENSOR, "cam_sensor_start s_ctrl or arg is null ");
 		return -1;
 	}
-	memset(initsettings, 0, sizeof(struct cam_oem_initsettings));
+	initsettings = vzalloc(sizeof(struct cam_oem_initsettings));
+	if (initsettings == NULL) {
+		CAM_ERR(CAM_EEPROM, "failed to allocate memory!!!!");
+		return -ENOMEM;
+	}
 
-	if (copy_from_user(initsettings, u64_to_user_ptr(cmd->handle), cmd->size))
-	{
-		CAM_ERR(CAM_SENSOR, "initsettings copy_to_user failed ");
+	if (copy_from_user(initsettings, u64_to_user_ptr(cmd->handle), cmd->size)) {
+		CAM_ERR(CAM_SENSOR, "initsettings copy_from_user failed ");
+		vfree(initsettings);
+		return -EFAULT;
 	}
 
 	if ((CAM_OEM_INITSETTINGS_SIZE_MAX > initsettings->size) && (initsettings->size > 0))
@@ -1474,12 +1475,9 @@ int cam_sensor_start(struct cam_sensor_ctrl_t *s_ctrl, void *arg)
 	if (reg_setting == NULL)
 	{
 		CAM_ERR(CAM_EEPROM, "failed to allocate initsettings memory!!!!");
-		if (initsettings != NULL)
-		{
-			vfree(initsettings);
-			initsettings = NULL;
-		}
-		return rc;
+		vfree(initsettings);
+		initsettings = NULL;
+		return -ENOMEM;
 	}
 
 	for (i = 0; i < initsettings->size; i++)
@@ -1512,14 +1510,13 @@ int cam_sensor_start(struct cam_sensor_ctrl_t *s_ctrl, void *arg)
 	if(s_ctrl->sensor_power_state == CAM_SENSOR_POWER_OFF)
 	{
 		s_ctrl->sensor_open_thread = kthread_run(sensor_start_thread, s_ctrl, s_ctrl->device_name);
-		if (!s_ctrl->sensor_open_thread)
+		if (IS_ERR_OR_NULL(s_ctrl->sensor_open_thread))
 		{
 			CAM_ERR(CAM_SENSOR, "create sensor start thread failed");
-			if (reg_setting != NULL)
-			{
-				kfree(reg_setting);
-				reg_setting = NULL;
-			}
+			s_ctrl->sensor_open_thread = NULL;
+			s_ctrl->sensor_init_setting.reg_setting = NULL;
+			kfree(reg_setting);
+			reg_setting = NULL;
 			rc = -1;
 		}
 		else

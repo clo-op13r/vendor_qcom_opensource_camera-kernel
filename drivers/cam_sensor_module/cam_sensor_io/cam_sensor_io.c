@@ -392,7 +392,7 @@ int32_t camera_io_init(struct camera_io_master *io_master_info)
 			(io_master_info->qup_client->pm_ctrl_client_enable)) {
 			CAM_DBG(CAM_SENSOR_IO, "%s:%d: %s: I2C_MASTER: Calling get_sync",
 				__func__, __LINE__, io_master_info->sensor_name);
-			rc = pm_runtime_get_sync(
+			rc = pm_runtime_resume_and_get(
 				io_master_info->qup_client->i2c_client->adapter->dev.parent);
 			if (rc < 0) {
 				CAM_ERR(CAM_SENSOR_IO, "Failed to get sync rc: %d", rc);

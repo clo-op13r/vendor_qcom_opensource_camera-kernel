@@ -2653,7 +2653,8 @@ int OIS_READ_HALL_DATA_TO_UMD_NEW (struct cam_ois_ctrl_t *o_ctrl,struct i2c_sett
                         }
                         read_length = i2c_list->i2c_settings.size;
                         temp_buff = kzalloc(read_length, GFP_KERNEL);
-                        memset(temp_buff, 0, read_length);
+                        if (!temp_buff)
+                                return -ENOMEM;
                         CAM_DBG(CAM_OIS,"buffer: %pK, fbufer_length: %d  read_length=%d",read_buff, buff_length,read_length);
                         CAM_DBG(CAM_OIS,"start read");
                         OISCountinueRead(o_ctrl, 0xF111, (void *)temp_buff, read_length);
@@ -2703,8 +2704,9 @@ int OIS_READ_HALL_DATA_TO_UMD_NEW (struct cam_ois_ctrl_t *o_ctrl,struct i2c_sett
                                         CAM_DBG(CAM_OIS,"hall_data_x=0x%x hall_data_y=0x%x ",hall_data_x,hall_data_y);
                                 }
                         }
+                        kfree(temp_buff);
+                        temp_buff = NULL;
         }
-        kfree(temp_buff);
         return rc;
 }
 
@@ -2734,7 +2736,8 @@ int OIS_READ_HALL_DATA_TO_UMD_TELE124 (struct cam_ois_ctrl_t *o_ctrl,struct i2c_
                         }
                         read_length = i2c_list->i2c_settings.size;
                         temp_buff = kzalloc(read_length, GFP_KERNEL);
-                        memset(temp_buff, 0, read_length);
+                        if (!temp_buff)
+                                return -ENOMEM;
                         CAM_DBG(CAM_OIS,"buffer: %pK, fbufer_length: %d  read_length=%d",read_buff, buff_length,read_length);
                         CAM_DBG(CAM_OIS,"start read");
                         OISCountinueRead(o_ctrl, 0xF113, (void *)temp_buff, read_length);
@@ -2784,8 +2787,9 @@ int OIS_READ_HALL_DATA_TO_UMD_TELE124 (struct cam_ois_ctrl_t *o_ctrl,struct i2c_
                                         CAM_DBG(CAM_OIS,"hall_data_x=0x%x hall_data_y=0x%x ",hall_data_x,hall_data_y);
                                 }
                         }
+                        kfree(temp_buff);
+                        temp_buff = NULL;
         }
-        kfree(temp_buff);
         return rc;
 }
 
@@ -2804,7 +2808,8 @@ int OIS_READ_HALL_DATA_TO_UMD (struct cam_ois_ctrl_t *o_ctrl,
 	uint64_t                        qtimer=0,pre_qtimer=0;
 
 	temp_buff = kzalloc(SAMPLE_COUNT_IN_OIS*SAMPLE_SIZE_IN_DRIVER, GFP_KERNEL);
-	memset(temp_buff, 0, SAMPLE_COUNT_IN_OIS*SAMPLE_SIZE_IN_DRIVER);
+	if (!temp_buff)
+		return -ENOMEM;
 
 	list_for_each_entry(i2c_list,
 		&(i2c_settings->list_head), list)
@@ -2927,7 +2932,8 @@ int OIS_READ_HALL_DATA_TO_UMD_129 (struct cam_ois_ctrl_t *o_ctrl,struct i2c_sett
 		}
 		read_length = i2c_list->i2c_settings.size;
 		temp_buff = kzalloc(read_length, GFP_KERNEL);
-		memset(temp_buff, 0, read_length);
+		if (!temp_buff)
+			return -ENOMEM;
 		CAM_DBG(CAM_OIS,"buffer: %pK, fbufer_length: %d  read_length=%d",read_buff, buff_length,read_length);
 		CAM_DBG(CAM_OIS,"start read");
 		OISCountinueRead(o_ctrl, 0xF111, (void *)temp_buff, read_length);
@@ -2984,8 +2990,9 @@ int OIS_READ_HALL_DATA_TO_UMD_129 (struct cam_ois_ctrl_t *o_ctrl,struct i2c_sett
 					ss_hall_data_r);
 			}
 		}
+		kfree(temp_buff);
+		temp_buff = NULL;
 	}
-	kfree(temp_buff);
 	return rc;
 }
 
@@ -3018,7 +3025,8 @@ int OIS_READ_HALL_DATA_TO_UMD_Bu24721 (struct cam_ois_ctrl_t *o_ctrl,struct i2c_
 		}
 		read_length = OIS_HALL_DATA_SIZE;
 		temp_buff = kzalloc(read_length, GFP_KERNEL);
-		memset(temp_buff, 0, read_length);
+		if (!temp_buff)
+			return -ENOMEM;
 		CAM_DBG(CAM_OIS,"buffer: %pK, fbufer_length: %d  read_length=%d",read_buff, buff_length,read_length);
 		CAM_DBG(CAM_OIS,"start read");
 		OISCountinueRead(o_ctrl, 0xF200, (void *)temp_buff, read_length);
@@ -3074,8 +3082,9 @@ int OIS_READ_HALL_DATA_TO_UMD_Bu24721 (struct cam_ois_ctrl_t *o_ctrl,struct i2c_
 					hall_data_y);
 			}
 		}
+		kfree(temp_buff);
+		temp_buff = NULL;
 	}
-	kfree(temp_buff);
 	return rc;
 }
 
@@ -3108,7 +3117,8 @@ int OIS_READ_HALL_DATA_TO_UMD_SEM1217S (struct cam_ois_ctrl_t *o_ctrl,struct i2c
 		}
 		read_length = OIS_HALL_DATA_SET_SIZE*OIS_HALL_DATA_SET_COUNT;
 		temp_buff = kzalloc(read_length, GFP_KERNEL);
-		memset(temp_buff, 0, read_length);
+		if (!temp_buff)
+			return -ENOMEM;
 		CAM_DBG(CAM_OIS,"buffer: %pK, fbufer_length: %d  read_length=%d",read_buff, buff_length,read_length);
 		CAM_DBG(CAM_OIS,"start read");
 
@@ -3180,8 +3190,9 @@ int OIS_READ_HALL_DATA_TO_UMD_SEM1217S (struct cam_ois_ctrl_t *o_ctrl,struct i2c
 					hall_data_y);
 			}
 		}
+		kfree(temp_buff);
+		temp_buff = NULL;
 	}
-	kfree(temp_buff);
 	return rc;
 }
 
@@ -3214,7 +3225,8 @@ int OIS_READ_HALL_DATA_TO_UMD_DW9786 (struct cam_ois_ctrl_t *o_ctrl,struct i2c_s
 		}
 		read_length = OIS_DW9786_HALL_DATA_SIZE; //58
 		temp_buff = kzalloc(read_length, GFP_KERNEL);
-		memset(temp_buff, 0, read_length);
+		if (!temp_buff)
+			return -ENOMEM;
 		CAM_DBG(CAM_OIS,"buffer: %pK, fbufer_length: %d  read_length=%d",read_buff, buff_length,read_length);
 		snprintf(trace, sizeof(trace), "KMD %d_%d_0x%x OIS READ", o_ctrl->io_master_info.cci_client->cci_device, o_ctrl->io_master_info.cci_client->cci_i2c_master, o_ctrl->io_master_info.cci_client->sid*2);
 		msleep(1);
@@ -3266,8 +3278,9 @@ int OIS_READ_HALL_DATA_TO_UMD_DW9786 (struct cam_ois_ctrl_t *o_ctrl,struct i2c_s
 		// if (rc < 0) {
 		// 	CAM_ERR(CAM_OIS,"Failed to write qtimer value: %d",rc);
 		// }
+		kfree(temp_buff);
+		temp_buff = NULL;
 	}
-	kfree(temp_buff);
 	return rc;
 }
 
